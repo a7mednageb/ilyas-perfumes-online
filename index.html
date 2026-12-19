@@ -29,9 +29,9 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <span id="user-phone" class="text-[11px] text-slate-400 hidden" dir="ltr"></span>
-                <button type="button" id="logout-btn" onclick="logout()" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700">
-                    <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+                <span id="user-phone" class="text-[11px] text-amber-300/90 hidden" dir="ltr"></span>
+                <button type="button" id="clear-customer-btn" onclick="clearSavedCustomer()" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700">
+                    <i class="fa-solid fa-rotate-left ml-1"></i> تغيير البيانات
                 </button>
             </div>
         </div>
@@ -42,44 +42,11 @@
         <!-- إعداد Firebase غير مكتمل -->
         <section id="setup-notice" class="hidden bg-slate-900 border border-rose-500/40 rounded-2xl p-6 text-sm space-y-2">
             <h2 class="font-black text-rose-300 text-base"><i class="fa-solid fa-triangle-exclamation ml-1"></i> الصفحة غير مفعّلة بعد</h2>
-            <p class="text-slate-300 text-xs leading-relaxed">تأكد من إعداد كائن <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">FIREBASE_CONFIG</code> أعلى قسم السكربت (apiKey و authDomain و projectId و appId)، ثم ارفع الملف على استضافة HTTPS وأضف نطاقها في Firebase Console ← Authentication ← Settings ← Authorized domains.</p>
+            <p class="text-slate-300 text-xs leading-relaxed">تأكد من إعداد كائن <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">FIREBASE_CONFIG</code> أعلى قسم السكربت (apiKey و authDomain و projectId و appId)، ثم ارفع الملف على استضافة HTTPS.</p>
         </section>
 
-        <!-- تسجيل الدخول -->
-        <section id="auth-section" class="hidden max-w-md mx-auto bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
-            <div class="text-center space-y-1">
-                <i class="fa-solid fa-mobile-screen-button text-amber-400 text-3xl"></i>
-                <h2 class="font-black text-lg">تسجيل الدخول برقم الموبايل</h2>
-                <p class="text-xs text-slate-400">هنبعتلك كود تأكيد SMS مجاني — أدخل رقمك وهيوصلك الكود</p>
-            </div>
-            <div id="phone-step" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">رقم الموبايل</label>
-                    <input type="tel" id="phone-input" placeholder="01xxxxxxxxx" dir="ltr"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 font-bold text-center tracking-widest">
-                </div>
-                <button type="button" id="send-otp-btn" onclick="sendOtp()" class="gold-btn w-full py-2.5 rounded-xl font-black text-sm">
-                    <i class="fa-solid fa-paper-plane ml-1"></i> إرسال كود التأكيد
-                </button>
-            </div>
-            <div id="otp-step" class="hidden space-y-3">
-                <p class="text-xs text-slate-400 text-center">أدخل الكود المرسل إلى <span id="otp-phone-label" class="text-amber-300 font-bold" dir="ltr"></span></p>
-                <input type="text" id="otp-input" inputmode="numeric" maxlength="6" placeholder="------" dir="ltr"
-                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-amber-300 font-black text-center text-xl tracking-[0.5em]">
-                <button type="button" id="confirm-otp-btn" onclick="confirmOtp()" class="gold-btn w-full py-2.5 rounded-xl font-black text-sm">
-                    <i class="fa-solid fa-check ml-1"></i> تأكيد الدخول
-                </button>
-                <div class="flex justify-between text-[11px]">
-                    <button type="button" onclick="backToPhone()" class="text-slate-400 hover:text-slate-200 font-bold">تعديل الرقم</button>
-                    <button type="button" onclick="sendOtp(true)" class="text-amber-400 hover:text-amber-300 font-bold">إعادة إرسال الكود</button>
-                </div>
-            </div>
-            <div id="recaptcha-container"></div>
-            <p id="auth-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2 leading-relaxed"></p>
-        </section>
-
-        <!-- التطبيق بعد الدخول -->
-        <section id="app-section" class="hidden space-y-5">
+        <!-- التطبيق مفتوح مباشرة -->
+        <section id="app-section" class="space-y-5">
             <div class="flex gap-2">
                 <button type="button" id="tab-catalog" onclick="switchView('catalog')" class="flex-1 py-2.5 rounded-xl font-black text-sm gold-btn">
                     <i class="fa-solid fa-spray-can ml-1"></i> الأصناف
@@ -97,7 +64,7 @@
                 </div>
                 <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-                <!-- السلة -->
+                <!-- السلة وتأكيد الطلب -->
                 <div id="cart-box" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3 shadow-xl">
                     <h3 class="font-black text-amber-400 text-sm flex items-center gap-2">
                         <i class="fa-solid fa-cart-shopping"></i> سلة الطلب
@@ -109,25 +76,44 @@
                         <span id="cart-total" class="font-black text-emerald-400 text-base">0.00 ج.م</span>
                     </div>
                     <p class="text-[10px] text-slate-500">السعر استرشادي من المتجر؛ يتم تأكيد السعر النهائي مع المحل عند التحضير.</p>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
                             <label class="block font-bold text-slate-300 mb-1">اسمك *</label>
-                            <input type="text" id="order-name" placeholder="اكتب اسمك الكامل" oninput="saveCustomerName(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 font-bold">
+                            <input type="text" id="order-name" placeholder="اكتب اسمك الكامل" oninput="saveCustomerProfile()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 font-bold">
                         </div>
                         <div>
+                            <label class="block font-bold text-slate-300 mb-1">رقم الموبايل *</label>
+                            <input type="tel" id="order-phone" placeholder="01xxxxxxxxx" dir="ltr" oninput="saveCustomerProfile()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 font-bold text-left tracking-wider">
+                        </div>
+                        <div class="sm:col-span-2">
                             <label class="block font-bold text-slate-300 mb-1">ملاحظات / العنوان (اختياري)</label>
-                            <input type="text" id="order-notes" placeholder="العنوان أو أي ملاحظات إضافية" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100">
+                            <input type="text" id="order-notes" placeholder="العنوان أو أي ملاحظات إضافية"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100">
                         </div>
                     </div>
+                    <p id="order-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+
                     <button type="button" id="place-order-btn" onclick="placeOrder()" class="gold-btn w-full py-3 rounded-xl font-black text-sm">
-                        <i class="fa-solid fa-paper-plane ml-1"></i> إرسال الطلب للمحل
+                        <i class="fa-solid fa-paper-plane ml-1"></i> تأكيد وإرسال الطلب للمحل
                     </button>
                 </div>
             </div>
 
             <!-- طلباتي -->
             <div id="view-myorders" class="hidden space-y-3">
-                <div id="myorders-empty" class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">لا توجد طلبات بعد — اطلب من قسم الأصناف.</div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center text-xs">
+                    <input type="tel" id="lookup-phone" placeholder="رقم الموبايل لمتابعة الطلبات (01xxxxxxxxx)" dir="ltr"
+                        class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 font-bold">
+                    <button type="button" onclick="refreshMyOrdersLookup()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-4 py-2 rounded-xl font-bold border border-slate-700">
+                        <i class="fa-solid fa-magnifying-glass ml-1"></i> تحديث الطلبات
+                    </button>
+                </div>
+                <div id="myorders-empty" class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">
+                    لا توجد طلبات معروضة — أضف رقم موبايلك أو اطلب من قسم الأصناف.
+                </div>
                 <div id="myorders-list" class="space-y-3"></div>
             </div>
         </section>
@@ -149,15 +135,16 @@
         };
 
         const CUSTOMER_NAME_KEY = 'ilyas_online_customer_name';
+        const CUSTOMER_PHONE_KEY = 'ilyas_online_customer_phone';
+        const LOCAL_ORDERS_KEY = 'ilyas_online_local_orders';
 
         let fbApp = null, fbAuth = null, fbDb = null;
-        let recaptchaVerifier = null, recaptchaWidgetId = null, confirmationResult = null;
         let catalog = null;
         let cart = [];
-        let myOrders = [];
+        let remoteOrders = [];
+        let localOrders = [];
         let ordersUnsub = null;
         let currentView = 'catalog';
-        let firstAuthEvent = true;
 
         const STATUS_META = {
             new:       { label: 'جديد — في انتظار التحضير', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40', icon: 'fa-hourglass-start' },
@@ -187,44 +174,12 @@
             setTimeout(() => div.remove(), 5000);
         }
 
-        // ================== حفظ واسترجاع اسم العميل ==================
-        function saveCustomerName(val) {
-            try {
-                const trimmed = String(val || '').trim();
-                if (trimmed) localStorage.setItem(CUSTOMER_NAME_KEY, trimmed);
-                else localStorage.removeItem(CUSTOMER_NAME_KEY);
-            } catch (e) {}
+        function setOrderError(msg) {
+            const el = document.getElementById('order-error');
+            el.textContent = msg || '';
+            el.classList.toggle('hidden', !msg);
         }
 
-        function loadCustomerName() {
-            try {
-                const saved = localStorage.getItem(CUSTOMER_NAME_KEY);
-                const input = document.getElementById('order-name');
-                if (saved && input && !input.value.trim()) {
-                    input.value = saved;
-                }
-            } catch (e) {}
-        }
-
-        function initFirebase() {
-            if (!isConfigured()) { document.getElementById('setup-notice').classList.remove('hidden'); return false; }
-            if (!/^AIza[0-9A-Za-z_-]{35}$/.test(String(FIREBASE_CONFIG.apiKey))) {
-                const notice = document.getElementById('setup-notice');
-                notice.classList.remove('hidden');
-                notice.querySelector('p').textContent = 'مفتاح apiKey في FIREBASE_CONFIG غير صحيح — انسخه كاملاً من Firebase Console (يبدأ بـ AIza وطوله 39 حرفاً).';
-                return false;
-            }
-            if (!fbApp) {
-                fbApp = firebase.initializeApp(FIREBASE_CONFIG);
-                fbAuth = firebase.auth();
-                fbAuth.languageCode = 'ar';
-                fbDb = firebase.firestore();
-                fbAuth.onAuthStateChanged(onAuthChanged);
-            }
-            return true;
-        }
-
-        // ================== تسجيل الدخول OTP وتحسين reCAPTCHA ==================
         function normalizePhone(raw) {
             let p = String(raw || '').replace(/[\s\-()]/g, '');
             if (p.startsWith('00')) p = '+' + p.slice(2);
@@ -235,140 +190,96 @@
             return null;
         }
 
-        function setAuthError(msg) {
-            const el = document.getElementById('auth-error');
-            el.textContent = msg || '';
-            el.classList.toggle('hidden', !msg);
-        }
-
-        function resetRecaptcha() {
+        // ================== بيانات العميل المحلية ==================
+        function saveCustomerProfile() {
+            const name = document.getElementById('order-name').value.trim();
+            const phone = document.getElementById('order-phone').value.trim();
             try {
-                if (recaptchaVerifier) recaptchaVerifier.clear();
+                if (name) localStorage.setItem(CUSTOMER_NAME_KEY, name);
+                else localStorage.removeItem(CUSTOMER_NAME_KEY);
+                if (phone) localStorage.setItem(CUSTOMER_PHONE_KEY, phone);
+                else localStorage.removeItem(CUSTOMER_PHONE_KEY);
             } catch (e) {}
-            recaptchaVerifier = null;
-            recaptchaWidgetId = null;
-            const rc = document.getElementById('recaptcha-container');
-            if (rc) rc.innerHTML = '';
+            updateHeaderCustomerBadge();
         }
 
-        async function getReadyRecaptcha() {
-            if (recaptchaVerifier && recaptchaWidgetId !== null) {
-                if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.reset === 'function') {
-                    try { grecaptcha.reset(recaptchaWidgetId); } catch (e) {}
-                }
-                return recaptchaVerifier;
-            }
-            resetRecaptcha();
-            recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-                size: 'invisible',
-                callback: () => {},
-                'expired-callback': () => {
-                    resetRecaptcha();
-                    setAuthError('انتهت صلاحية التحقق الآلي (reCAPTCHA) — أعد الضغط على إرسال الكود');
-                }
-            });
-            recaptchaWidgetId = await recaptchaVerifier.render();
-            return recaptchaVerifier;
-        }
-
-        async function sendOtp(isResend = false) {
-            setAuthError('');
-            if (location.protocol === 'file:') {
-                setAuthError('الصفحة مفتوحة كملف محلي (file://) — إرسال الكود يتطلب فتح الصفحة من رابط استضافة HTTPS (مثل Netlify) أو localhost');
-                return;
-            }
-            const phone = normalizePhone(document.getElementById('phone-input').value);
-            if (!phone) {
-                setAuthError('أدخل رقم موبايل مصري صحيح (01xxxxxxxxx) أو رقم دولي بصيغة +');
-                return;
-            }
-            const btn = document.getElementById('send-otp-btn');
-            btn.disabled = true;
+        function loadCustomerProfile() {
             try {
-                const verifier = await getReadyRecaptcha();
-                const result = await fbAuth.signInWithPhoneNumber(phone, verifier);
-                confirmationResult = result;
-                document.getElementById('otp-phone-label').textContent = phone;
-                document.getElementById('phone-step').classList.add('hidden');
-                document.getElementById('otp-step').classList.remove('hidden');
-                document.getElementById('otp-input').value = '';
-                document.getElementById('otp-input').focus();
-                showToast(isResend ? 'تم إعادة إرسال الكود' : 'تم إرسال كود التأكيد SMS', 'success');
-            } catch (err) {
-                resetRecaptcha();
-                setAuthError(friendlyAuthError(err));
-            } finally {
-                btn.disabled = false;
-            }
+                const savedName = localStorage.getItem(CUSTOMER_NAME_KEY) || '';
+                const savedPhone = localStorage.getItem(CUSTOMER_PHONE_KEY) || '';
+                const nameInput = document.getElementById('order-name');
+                const phoneInput = document.getElementById('order-phone');
+                const lookupInput = document.getElementById('lookup-phone');
+                if (savedName && nameInput && !nameInput.value.trim()) nameInput.value = savedName;
+                if (savedPhone && phoneInput && !phoneInput.value.trim()) phoneInput.value = savedPhone;
+                if (savedPhone && lookupInput && !lookupInput.value.trim()) lookupInput.value = savedPhone;
+            } catch (e) {}
+            updateHeaderCustomerBadge();
         }
 
-        function confirmOtp() {
-            setAuthError('');
-            const code = document.getElementById('otp-input').value.trim();
-            if (!confirmationResult) { setAuthError('أرسل الكود أولاً'); return; }
-            if (!/^\d{6}$/.test(code)) { setAuthError('الكود يجب أن يكون 6 أرقام'); return; }
-            const btn = document.getElementById('confirm-otp-btn');
-            btn.disabled = true;
-            confirmationResult.confirm(code)
-                .catch(err => setAuthError(friendlyAuthError(err)))
-                .finally(() => { btn.disabled = false; });
-        }
-
-        function backToPhone() {
-            document.getElementById('otp-step').classList.add('hidden');
-            document.getElementById('phone-step').classList.remove('hidden');
-            resetRecaptcha();
-            setAuthError('');
-        }
-
-        function friendlyAuthError(err) {
-            const code = String(err?.code || '');
-            const tag = code ? ` [${code}]` : '';
-            if (code.includes('invalid-phone-number')) return `رقم الموبايل غير صحيح${tag}`;
-            if (code.includes('invalid-verification-code')) return `الكود غير صحيح — راجع الرسالة وحاول مجدداً${tag}`;
-            if (code.includes('code-expired')) return `انتهت صلاحية الكود — اضغط إعادة الإرسال${tag}`;
-            if (code.includes('too-many-requests')) return `محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى${tag}`;
-            if (code.includes('quota') || code.includes('billing')) return `حصة الرسائل المجانية انتهت اليوم — حاول غداً أو تواصل مع المحل${tag}`;
-            if (code.includes('unauthorized-domain')) return `هذا الدومين (${location.hostname}) غير مضاف في Firebase ← Authentication ← Settings ← Authorized domains${tag}`;
-            if (code.includes('operation-not-allowed')) return `تسجيل الدخول برقم الموبايل (Phone) غير مفعّل في Firebase Console ← Authentication ← Sign-in method${tag}`;
-            if (code.includes('captcha') || code.includes('invalid-app-credential')) return `تعذّر التحقق الآلي (reCAPTCHA) — تأكد من إضافة نطاق الصفحة في Authorized domains وعدم حجب Google reCAPTCHA${tag}`;
-            if (code.includes('network-request-failed')) return `لا يوجد اتصال بالإنترنت أو تم حجب الاتصال بخوادم Google${tag}`;
-            if (code.includes('internal-error')) return `خطأ داخلي في خدمة التحقق (${code}) — تأكد من إيقاف مانع الإعلانات، وتفعيل Phone Auth، وإضافة نطاق الموقع في Authorized domains`;
-            return formatFirebaseError(err, 'حدث خطأ أثناء التحقق');
-        }
-
-        function onAuthChanged(user) {
-            const authed = Boolean(user);
-            document.getElementById('auth-section').classList.toggle('hidden', authed || !isConfigured());
-            document.getElementById('app-section').classList.toggle('hidden', !authed);
-            document.getElementById('logout-btn').classList.toggle('hidden', !authed);
-            const phoneEl = document.getElementById('user-phone');
-            phoneEl.classList.toggle('hidden', !authed);
-            if (authed) {
-                phoneEl.textContent = user.phoneNumber || '';
-                loadCustomerName();
-                if (firstAuthEvent) {
-                    firstAuthEvent = false;
-                    showToast(user.phoneNumber ? `مرحباً — تم الدخول برقم ${user.phoneNumber}` : 'مرحباً بك', 'info');
-                }
-                loadCatalog();
-                listenMyOrders(user.uid);
-            } else if (ordersUnsub) {
-                ordersUnsub();
-                ordersUnsub = null;
-            }
-        }
-
-        function logout() {
+        function clearSavedCustomer() {
+            try {
+                localStorage.removeItem(CUSTOMER_NAME_KEY);
+                localStorage.removeItem(CUSTOMER_PHONE_KEY);
+            } catch (e) {}
+            document.getElementById('order-name').value = '';
+            document.getElementById('order-phone').value = '';
+            document.getElementById('lookup-phone').value = '';
+            remoteOrders = [];
             if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
-            cart = [];
-            renderCart();
-            resetRecaptcha();
-            fbAuth.signOut();
+            updateHeaderCustomerBadge();
+            renderMyOrders();
+            showToast('تم مسح بيانات العميل المحفوظة', 'info');
+        }
+
+        function updateHeaderCustomerBadge() {
+            const name = document.getElementById('order-name').value.trim();
+            const phone = document.getElementById('order-phone').value.trim();
+            const phoneEl = document.getElementById('user-phone');
+            const clearBtn = document.getElementById('clear-customer-btn');
+            const hasAny = Boolean(name || phone);
+            phoneEl.classList.toggle('hidden', !hasAny);
+            clearBtn.classList.toggle('hidden', !hasAny);
+            phoneEl.textContent = name && phone ? `${name} • ${phone}` : (phone || name);
+        }
+
+        function loadLocalOrders() {
+            try {
+                const raw = localStorage.getItem(LOCAL_ORDERS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                localOrders = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                localOrders = [];
+            }
+        }
+
+        function saveLocalOrder(order) {
+            loadLocalOrders();
+            localOrders.unshift(order);
+            localOrders = localOrders.slice(0, 30);
+            try { localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(localOrders)); } catch (e) {}
+        }
+
+        function initFirebase() {
+            if (!isConfigured()) { document.getElementById('setup-notice').classList.remove('hidden'); return false; }
+            if (!/^AIza[0-9A-Za-z_-]{35}$/.test(String(FIREBASE_CONFIG.apiKey))) {
+                const notice = document.getElementById('setup-notice');
+                notice.classList.remove('hidden');
+                notice.querySelector('p').textContent = 'مفتاح apiKey في FIREBASE_CONFIG غير صحيح — انسخه كاملاً من Firebase Console.';
+                return false;
+            }
+            if (!fbApp) {
+                fbApp = firebase.initializeApp(FIREBASE_CONFIG);
+                fbAuth = firebase.auth();
+                fbAuth.languageCode = 'ar';
+                fbDb = firebase.firestore();
+            }
+            return true;
         }
 
         // ================== الكتالوج ==================
         function loadCatalog() {
+            if (!fbDb) return;
             const errBox = document.getElementById('catalog-error');
             errBox.classList.add('hidden');
             fbDb.collection('catalog').doc('main').get()
@@ -474,7 +385,6 @@
         }
 
         function removeCartItem(i) { cart.splice(i, 1); renderCart(); }
-
         function cartTotal() { return roundMoney(cart.reduce((acc, it) => acc + it.price * it.qty, 0)); }
 
         function renderCart() {
@@ -502,11 +412,12 @@
         }
 
         // ================== إرسال الطلب ==================
-        function buildOrderDoc(user, name, notes, items, total) {
+        function buildOrderDoc(uid, name, rawPhone, normalizedPhone, notes, items, total) {
             return {
-                userId: user.uid,
+                userId: uid || null,
                 customerName: name,
-                customerPhone: user.phoneNumber || '',
+                customerPhone: normalizedPhone,
+                customerPhoneRaw: rawPhone,
                 items: items.map(it => ({
                     perfumeId: it.perfumeId, perfumeName: it.perfumeName, kind: it.kind,
                     size: it.size, qty: it.qty, bottleId: it.bottleId || null,
@@ -514,59 +425,128 @@
                 })),
                 agreedPrice: total,
                 deposit: 0,
-                notes: notes,
+                notes,
                 status: 'new',
                 createdAtMs: Date.now()
             };
         }
 
-        function placeOrder() {
-            const user = fbAuth.currentUser;
-            if (!user) { showToast('سجل الدخول أولاً', 'error'); return; }
-            const name = document.getElementById('order-name').value.trim();
-            if (!name) { showToast('اكتب اسمك أولاً', 'error'); document.getElementById('order-name').focus(); return; }
-            if (cart.length === 0) { showToast('السلة فارغة', 'error'); return; }
-            saveCustomerName(name);
+        async function placeOrder() {
+            setOrderError('');
+            const nameInput = document.getElementById('order-name');
+            const phoneInput = document.getElementById('order-phone');
+            const name = nameInput.value.trim();
+            const rawPhone = phoneInput.value.trim();
+            const normalizedPhone = normalizePhone(rawPhone);
+
+            if (!name) {
+                setOrderError('برجاء إدخال الاسم لتأكيد الطلب.');
+                nameInput.focus();
+                return;
+            }
+            if (!normalizedPhone) {
+                setOrderError('برجاء إدخال رقم موبايل صحيح (مثال: 01xxxxxxxxx).');
+                phoneInput.focus();
+                return;
+            }
+            if (cart.length === 0) {
+                setOrderError('السلة فارغة — أضف صنفاً واحداً على الأقل.');
+                return;
+            }
+
+            saveCustomerProfile();
+            document.getElementById('lookup-phone').value = rawPhone;
+
             const notes = document.getElementById('order-notes').value.trim();
+            const total = cartTotal();
+            const itemsSnapshot = cart.map(it => ({ ...it }));
             const btn = document.getElementById('place-order-btn');
             btn.disabled = true;
-            fbDb.collection('orders').add(buildOrderDoc(user, name, notes, cart, cartTotal()))
-                .then(() => {
-                    cart = [];
-                    document.getElementById('order-notes').value = '';
-                    renderCart();
-                    switchView('myorders');
-                    showToast('تم إرسال الطلب للمحل — تابع حالته من هنا', 'success');
-                })
-                .catch(err => showToast(formatFirebaseError(err, 'تعذر إرسال الطلب'), 'error'))
-                .finally(() => { btn.disabled = false; });
+
+            try {
+                let uid = fbAuth?.currentUser?.uid || null;
+                if (!uid && fbAuth && typeof fbAuth.signInAnonymously === 'function') {
+                    try {
+                        const anon = await fbAuth.signInAnonymously();
+                        uid = anon?.user?.uid || null;
+                    } catch (e) {
+                        // لو Anonymous Auth غير مفعّل نكمل حفظ الطلب مباشرة حسب قواعد Firestore
+                    }
+                }
+
+                const docData = buildOrderDoc(uid, name, rawPhone, normalizedPhone, notes, itemsSnapshot, total);
+                const ref = await fbDb.collection('orders').add(docData);
+
+                saveLocalOrder({ id: ref.id, ...docData });
+                cart = [];
+                document.getElementById('order-notes').value = '';
+                renderCart();
+                listenMyOrders(normalizedPhone, uid);
+                switchView('myorders');
+                showToast('تم تأكيد وإرسال طلبك للمحل بنجاح', 'success');
+            } catch (err) {
+                const detail = formatFirebaseError(err, 'تعذر إرسال الطلب');
+                setOrderError(detail);
+                showToast(detail, 'error');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         // ================== طلباتي ==================
-        function listenMyOrders(uid) {
-            if (ordersUnsub) ordersUnsub();
-            ordersUnsub = fbDb.collection('orders').where('userId', '==', uid).onSnapshot(snap => {
-                myOrders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                if (myOrders.length > 0 && myOrders[0].customerName) {
-                    const input = document.getElementById('order-name');
-                    if (input && !input.value.trim()) {
-                        input.value = myOrders[0].customerName;
-                        saveCustomerName(myOrders[0].customerName);
-                    }
-                }
+        function refreshMyOrdersLookup() {
+            const raw = document.getElementById('lookup-phone').value.trim() || document.getElementById('order-phone').value.trim();
+            const norm = normalizePhone(raw);
+            if (!norm) {
+                showToast('أدخل رقم موبايل صحيح لمتابعة الطلبات', 'error');
                 renderMyOrders();
-            }, err => showToast(formatFirebaseError(err, 'تعذر متابعة الطلبات'), 'error'));
+                return;
+            }
+            listenMyOrders(norm, fbAuth?.currentUser?.uid || null);
+        }
+
+        function listenMyOrders(normalizedPhone, uid = null) {
+            if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
+            if (!fbDb || !normalizedPhone) { renderMyOrders(); return; }
+
+            ordersUnsub = fbDb.collection('orders')
+                .where('customerPhone', '==', normalizedPhone)
+                .onSnapshot(snap => {
+                    remoteOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderMyOrders();
+                }, () => {
+                    if (uid) {
+                        fbDb.collection('orders').where('userId', '==', uid).get()
+                            .then(snap => {
+                                remoteOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                                renderMyOrders();
+                            })
+                            .catch(() => renderMyOrders());
+                    } else {
+                        renderMyOrders();
+                    }
+                });
         }
 
         function renderMyOrders() {
             const list = document.getElementById('myorders-list');
             const empty = document.getElementById('myorders-empty');
-            const active = myOrders.filter(o => ['new', 'preparing', 'ready'].includes(o.status)).length;
+            const lookupNorm = normalizePhone(document.getElementById('lookup-phone').value || document.getElementById('order-phone').value);
+
+            const map = new Map();
+            localOrders.forEach(o => {
+                if (!lookupNorm || o.customerPhone === lookupNorm) map.set(o.id, o);
+            });
+            remoteOrders.forEach(o => map.set(o.id, o));
+
+            const merged = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            const active = merged.filter(o => ['new', 'preparing', 'ready'].includes(o.status)).length;
             const badge = document.getElementById('myorders-badge');
             badge.textContent = active;
             badge.classList.toggle('hidden', active === 0);
-            empty.classList.toggle('hidden', myOrders.length > 0);
-            list.innerHTML = myOrders.map(o => {
+            empty.classList.toggle('hidden', merged.length > 0);
+
+            list.innerHTML = merged.map(o => {
                 const meta = STATUS_META[o.status] || STATUS_META.new;
                 const date = o.createdAtMs ? new Date(o.createdAtMs).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '';
                 return `
@@ -574,6 +554,10 @@
                     <div class="flex justify-between items-center gap-2 flex-wrap">
                         <span class="text-[10px] text-slate-500 font-mono">#${escapeHtml(String(o.id).slice(0, 6).toUpperCase())} • ${escapeHtml(date)}</span>
                         <span class="border ${meta.cls} px-2.5 py-1 rounded-full font-black text-[11px]"><i class="fa-solid ${meta.icon} ml-1"></i>${meta.label}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">
+                        <strong class="text-slate-200">${escapeHtml(o.customerName || '')}</strong>
+                        ${o.customerPhone ? ` • <span dir="ltr">${escapeHtml(o.customerPhone)}</span>` : ''}
                     </div>
                     <div class="space-y-1">
                         ${(Array.isArray(o.items) ? o.items : []).map(it => `
@@ -599,13 +583,18 @@
             const ordBtn = document.getElementById('tab-myorders');
             catBtn.className = `flex-1 py-2.5 rounded-xl font-black text-sm ${currentView === 'catalog' ? 'gold-btn' : 'bg-slate-900 border border-slate-800 text-slate-300'}`;
             ordBtn.className = `flex-1 py-2.5 rounded-xl font-black text-sm ${currentView === 'myorders' ? 'gold-btn' : 'bg-slate-900 border border-slate-800 text-slate-300'}`;
+            if (currentView === 'myorders') refreshMyOrdersLookup();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadCustomerName();
+            loadLocalOrders();
+            loadCustomerProfile();
             renderCart();
+            renderMyOrders();
             if (!initFirebase()) return;
-            if (!fbAuth.currentUser) document.getElementById('auth-section').classList.remove('hidden');
+            loadCatalog();
+            const savedNorm = normalizePhone(document.getElementById('order-phone').value);
+            if (savedNorm) listenMyOrders(savedNorm, fbAuth?.currentUser?.uid || null);
         });
     </script>
 </body>
