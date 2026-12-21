@@ -198,8 +198,32 @@
         function formatFirebaseError(err, fallbackMsg) {
             const code = err && err.code ? String(err.code) : '';
             const msg = err && err.message ? String(err.message) : '';
+            if (code.indexOf('permission-denied') !== -1) {
+                return `${fallbackMsg} — قواعد Firebase رفضت العملية (permission-denied). راجع قواعد Firestore في مشروع ilyasperfumes.`;
+            }
             if (code) return `${fallbackMsg} [${code}]${msg ? ' — ' + msg : ''}`;
             return msg ? `${fallbackMsg} — ${msg}` : fallbackMsg;
+        }
+
+        // ================== تسجيل الدخول إلى Firebase (مجهول) ==================
+        // المحاولة مش إجبارية: لو Anonymous مقفول في Firebase، الموقع بيكمل زي الأول
+        // وبس بيخلي الطلبات من غير ربط بحساب الجهاز.
+        let authAttempt = null;
+        async function trySignIn() {
+            if (!fbAuth) return null;
+            if (fbAuth.currentUser) return fbAuth.currentUser;
+            if (!authAttempt) {
+                authAttempt = (async () => {
+                    try {
+                        const cred = await fbAuth.signInAnonymously();
+                        return cred.user || null;
+                    } catch (err) {
+                        console.warn('تعذر تسجيل الدخول المجهول في Firebase:', (err && err.code) || err);
+                        return null;
+                    }
+                })();
+            }
+            return authAttempt;
         }
 
         function showToast(msg, type = 'info') {
@@ -568,9 +592,10 @@
             }
 
             const text = encodeURIComponent(buildOrderWhatsappText(order));
+            const storePhone = STORE_WHATSAPP_PHONE || (catalog && catalog.storePhone) || '';
             const phone = target === 'customer'
                 ? formatWhatsappPhone(order.customerPhone || order.customerPhoneRaw)
-                : formatWhatsappPhone(STORE_WHATSAPP_PHONE);
+                : formatWhatsappPhone(storePhone);
 
             const url = phone
                 ? `https://wa.me/${phone}?text=${text}`
@@ -595,6 +620,7 @@
                 deposit: 0,
                 notes,
                 status: 'new',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                 createdAtMs: Date.now()
             };
         }
@@ -633,13 +659,8 @@
             btn.disabled = true;
 
             try {
-                let uid = fbAuth?.currentUser?.uid || null;
-                if (!uid && fbAuth && typeof fbAuth.signInAnonymously === 'function') {
-                    try {
-                        const anon = await fbAuth.signInAnonymously();
-                        uid = anon?.user?.uid || null;
-                    } catch (e) {}
-                }
+                const signedUser = await trySignIn();
+                const uid = signedUser ? signedUser.uid : null;
 
                 const docData = buildOrderDoc(uid, name, rawPhone, normalizedPhone, notes, itemsSnapshot, total);
                 const ref = await fbDb.collection('orders').add(docData);
@@ -648,7 +669,7 @@
                 cart = [];
                 document.getElementById('order-notes').value = '';
                 renderCart();
-                listenMyOrders(normalizedPhone, uid);
+                listenMyOrders(uid);
                 switchView('myorders');
                 showToast('تم تأكيد وإرسال طلبك للمحل بنجاح', 'success');
 
@@ -667,34 +688,26 @@
         // ================== طلباتي ==================
         function refreshMyOrdersLookup() {
             const raw = document.getElementById('lookup-phone').value.trim() || document.getElementById('order-phone').value.trim();
-            const norm = normalizePhone(raw);
-            if (!norm) {
-                renderMyOrders();
-                return;
-            }
-            listenMyOrders(norm, fbAuth?.currentUser?.uid || null);
+            if (!normalizePhone(raw)) { renderMyOrders(); return; }
+            trySignIn().then(user => listenMyOrders(user ? user.uid : null));
         }
 
-        function listenMyOrders(normalizedPhone, uid = null) {
+        // الطلبات بتتقرأ بحساب الجهاز نفسه (userId) لما يكون فيه حساب،
+        // عشان قواعد Firebase تقدر تسمح للعميل يشوف طلباته هو بس.
+        // لو مفيش حساب، بنعرض الطلبات المحفوظة على الجهاز.
+        function listenMyOrders(uid = null) {
             if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
-            if (!fbDb || !normalizedPhone) { renderMyOrders(); return; }
+            if (!fbDb || !uid) { remoteOrders = []; renderMyOrders(); return; }
 
             ordersUnsub = fbDb.collection('orders')
-                .where('customerPhone', '==', normalizedPhone)
+                .where('userId', '==', uid)
                 .onSnapshot(snap => {
                     remoteOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     renderMyOrders();
-                }, () => {
-                    if (uid) {
-                        fbDb.collection('orders').where('userId', '==', uid).get()
-                            .then(snap => {
-                                remoteOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                                renderMyOrders();
-                            })
-                            .catch(() => renderMyOrders());
-                    } else {
-                        renderMyOrders();
-                    }
+                }, err => {
+                    remoteOrders = [];
+                    renderMyOrders();
+                    console.warn('تعذر تحميل الطلبات من Firebase:', (err && err.code) || err);
                 });
         }
 
@@ -774,8 +787,7 @@
             renderMyOrders();
             if (!initFirebase()) return;
             loadCatalog();
-            const savedNorm = normalizePhone(document.getElementById('order-phone').value);
-            if (savedNorm) listenMyOrders(savedNorm, fbAuth?.currentUser?.uid || null);
+            trySignIn().then(user => listenMyOrders(user ? user.uid : null));
         });
     </script>
 </body>
